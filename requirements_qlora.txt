@@ -1,0 +1,13 @@
+# QLoRA fine-tuning for Mistral 7B (lineage_mistral_qlora.py)
+# Install AFTER base requirements.txt. Requires PyTorch with CUDA or ROCm.
+#
+# For NVIDIA: pip install torch (CUDA) then pip install -r requirements_qlora.txt
+# For AMD RX 9070: Install PyTorch ROCm from AMD first, then pip install -r requirements_qlora.txt
+#   See docs/MISTRAL_QLORA_SETUP.md
+
+transformers>=4.36.0
+peft>=0.7.0
+bitsandbytes>=0.41.0
+trl>=0.7.0
+accelerate>=0.25.0
+datasets>=2.16.0

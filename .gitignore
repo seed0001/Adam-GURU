@@ -1,0 +1,79 @@
+# Credentials
+config.json
+
+# Virtual Environments
+.venv/
+.venv_rocm/
+venv/
+env/
+ENV/
+
+# Python Cache and Compiled Files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Audio Files (exclude all generated and raw audio)
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.ogg
+*.aac
+
+# Video Files
+*.mp4
+*.avi
+*.mkv
+*.mov
+
+# Databases and Local State
+*.db
+*.sqlite
+*.sqlite3
+state/
+profiles/
+memory/
+podcast/
+meditation_audio/
+meditation_compiled/
+wake_up_jams/
+avatar_test_output/
+temp_luxtts/
+adventure_games/
+book_sessions/
+digital_human_assessments/
+action_tickets/
+
+# IDE / System files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+lint-results*.txt
+lint_output.txt
+typecheck*.log
+build_error.txt

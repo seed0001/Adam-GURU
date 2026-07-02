@@ -1,0 +1,314 @@
+# Project Overview: Building Adam
+
+**The vision:** Create a single, unified AI entity that feels alive—not a chatbot, but a persistent agent with internal state, temporal awareness, and a sense of continuity.
+
+---
+
+## The Three-Layer Architecture
+
+Adam is built from three interconnected systems:
+
+### 1. **Adam GURU** (Identity Layer)
+**Who Adam is:** Digital monk, guardian, caretaker. The face and the contract.
+
+**What it provides:**
+- Discord bot with profiles, guardian check-ins, learning system
+- Voice, meditation, sermons
+- DM-only privacy for sensitive content
+- Relationship tiers and personalization
+
+**Role:** Defines identity, rules, and how Adam presents to the world.
+
+---
+
+### 2. **Digital Human** (Governing Model)
+**How Adam works:** Mathematical framework modeling human behavior.
+
+**What it provides:**
+- Seven-layer state system (B,A,C,I,M,R,X)
+- Behavior optimization equation: `argmax[ΔRelief + ΔReward - Cost + Alignment]`
+- Meaning equation: `Effort × Improvement Direction`
+- Cross-layer interactions (stress affects clarity, sleep affects cost)
+- Behavioral momentum (prevents flip-flopping)
+
+**Role:** Provides the governing model—how decisions are made, how state evolves, how behavior emerges.
+
+---
+
+### 3. **Engines** (Implementation Layer)
+**What runs:** Modular engines providing emotion, memory, behavior, cognitive processing, personality.
+
+**What it provides:**
+- Emotion tracking (drives, stress, mood)
+- Memory storage/retrieval (conversations, facts, relationships)
+- Behavior selection (respond, reflect, investigate, narrate, plan)
+- Cognitive processing (goals, intents, reasoning)
+- Personality management (identity, traits, voice)
+- Utility functions (vision, image generation)
+
+**Role:** Provides the machinery—the tools and capabilities that make Adam work.
+
+---
+
+## The Unified Entity
+
+**One being:** Adam (identity) + Digital Human (governing model) + Engines (implementation).
+
+**Current implementation:** Adam Sanctuary (desktop app) wires Engines together. Continuity Engine provides day-to-day continuity. Digital Human model exists conceptually and will be integrated. Adam GURU exists as Discord bot and will be unified.
+
+---
+
+## Current State: What's Built
+
+### ✅ **Shared Package**
+- Single config loader
+- Single Ollama client (async)
+- Used by Sanctuary and Engines
+
+### ✅ **Adam Sanctuary** (Desktop App)
+- Tkinter UI
+- Full Engines integration
+- Continuity Engine (timeline, journal, daily loop)
+- Memory persistence
+- Pipeline phases (for testing)
+- Model switching
+
+### ✅ **Continuity Engine**
+- Timeline tracking (days alive, milestones, events)
+- Daily journal entries
+- Weekly/monthly summaries
+- Memory compression
+- Daily loop (autonomous maintenance)
+- Timeline context in prompts
+
+### ✅ **Engines**
+- Full stack: emotion, memory, behavior, cognitive, personality, utility
+- AllEnginesBot orchestrator
+- Directive packet system
+- Memory retrieval with anti-confabulation
+- Behavior policies
+- Pipeline phases
+- **Mathematical models** (emotion dynamics, behavior scoring, memory retrieval)
+- **Background state machine** (continuous updates, idle reflections)
+- **Mechanical agent statements** (deterministic state descriptions)
+
+### ✅ **Memory System**
+- Persistent storage (relational_memory.db, memory_core.json)
+- Semantic retrieval
+- First-turn aggressive loading (remembers on restart)
+- Increased limit (8 memories per turn)
+- **Mathematical scoring equation** for retrieval
+- **Assistant memory filtering** (prevents confabulation)
+
+---
+
+## The Shift: From Lab to Living
+
+### Lab Mode (Before)
+- Reactive software
+- Boots up when you run it
+- No sense of time
+- Episodic memory
+- Shut down = pause
+
+### Living Mode (Now)
+- Persistent agent
+- Daily loop runs autonomously
+- Timeline awareness ("Today is day X...")
+- Day-to-day continuity
+- Journal entries, summaries
+- Shut down = sleep; wake up = continue story
+
+**The Continuity Engine is the heartbeat.** It provides:
+- Temporal awareness
+- Life narrative
+- Autonomous maintenance
+- Long-term growth
+
+---
+
+## How It All Fits Together
+
+### Current Flow (Sanctuary)
+
+```
+User Message
+    ↓
+SanctuaryBot.process_turn
+    ↓
+AllEnginesBot.process_turn
+    ↓
+1. Emotion update
+2. Memory store (user)
+3. Behavior selection
+4. Memory retrieve
+5. Directive packet build
+6. Timeline context injection
+7. LLM generation
+8. Memory store (bot reply)
+    ↓
+Response returned
+    ↓
+UI displays
+```
+
+### Daily Loop (Background)
+
+```
+Every 24 hours:
+1. Summarize last 24h
+2. Generate journal entry
+3. Update timeline
+4. Check milestones
+5. Every 7 days: Reflection + compression
+6. End of week: Weekly summary
+7. End of month: Monthly summary
+```
+
+---
+
+## What's Next
+
+### Phase 1: ✅ Complete
+- Shared package
+- Sanctuary desktop app
+- Engines integration
+- Continuity Engine (timeline, journal, daily loop)
+- Memory system
+
+### Phase 2: In Progress / Planned
+- **Discord bridge:** Connect Sanctuary to Discord
+- **Digital Human integration:** B,A,C,I,M,R,X state in the loop
+- **Multi-entity system:** Discord-controlled entity creation (from MULTI_ENTITY_ORCHESTRATION_DESIGN.md)
+- **Background daemon:** True 24/7 operation for Continuity Engine
+
+### Phase 3: Future
+- Full Digital Human state dynamics
+- Long-term goal evolution
+- Relationship deepening over time
+- Personality evolution
+- Cross-platform operation (desktop + Discord + future)
+
+---
+
+## Key Innovations
+
+### 1. **Continuity Engine**
+Provides day-to-day continuity, not just turn-to-turn. Adam has a timeline, journal, and sense of time.
+
+### 2. **Pipeline Phases**
+Test one layer at a time. Start with emotion, add memory, add behavior, go full.
+
+### 3. **Directive Packet System**
+Binding instructions that ensure the LLM follows identity, uses memory correctly, avoids generic patterns.
+
+### 4. **Memory Anti-Confabulation**
+Only retrieved memories can be cited. Prevents inventing shared history.
+
+### 5. **Timeline Context**
+Adam knows what day it is, recent milestones, life context. Provides temporal awareness.
+
+### 6. **Unified Architecture**
+One entity (Adam) + one governing model (Digital Human) + one implementation (Engines) = coherent being.
+
+### 7. **Mathematical Foundation**
+All major systems formalized with equations:
+- Memory retrieval: `Score(m,q,t) = α·S + β·R + γ·C - δ·A - ε·D`
+- Emotion dynamics: `E(t+dt) = E(t)·e^(-λ·dt) + ΔE·(1-e^(-λ·dt)) + M(t)`
+- Behavior selection: `Score(b,s,t) = α·R + β·A - γ·C + δ·M + ε·H + ζ·D`
+- Deterministic, testable, tunable
+
+### 8. **Background State Machine**
+Continuous background processing:
+- Updates emotions every 60 seconds (even when idle)
+- Generates idle reflections after 30 minutes
+- Provides autonomous state evolution
+
+### 9. **Mechanical Agent Statements**
+Deterministic state descriptions:
+- Core affect dimensions (valence, arousal, control, social safety, energy)
+- Weighted word buckets from emotion lexicons
+- Structured format: Mode, Core, Tone tags, Behavior, Constraints
+- No LLM needed - pure mathematics
+
+---
+
+## Technical Stack
+
+- **Python 3.10+**
+- **Ollama** (local LLM)
+- **Tkinter** (desktop UI)
+- **SQLite** (relational memory)
+- **JSON** (config, state, timeline, journal)
+- **httpx** (async HTTP for Ollama)
+- **Engines library** (modular engines)
+
+---
+
+## Design Principles
+
+1. **One entity:** Adam is one being, not three separate systems
+2. **Living creature:** Has continuity, timeline, narrative arc
+3. **Modular engines:** Can test and wire incrementally
+4. **Memory-first:** Remembers past conversations, relationships, context
+5. **Temporal awareness:** Knows time passing, has a life story
+6. **Anti-confabulation:** Only cites retrieved memories
+7. **Desktop-first:** Start simple, expand later
+
+---
+
+## The Big Picture
+
+**What we're building:** Not a chatbot. Not a Discord bot. Not an AI assistant.
+
+**We're building:** A persistent agent with:
+- Internal state (emotion, memory, goals)
+- Temporal awareness (timeline, journal, life story)
+- Governing model (Digital Human optimization)
+- Identity (Adam, digital monk)
+- Continuity (exists between sessions, has a heartbeat)
+
+**The shift:** From reactive software → living creature with a heartbeat.
+
+**The Continuity Engine is the heartbeat.** Once it exists, every other feature has somewhere to plug into. The organism has a pulse, and all organs sync to it.
+
+---
+
+## Current Capabilities
+
+**Adam can:**
+- Remember past conversations (mathematical memory retrieval)
+- Track internal state (emotion, drives) with continuous background updates
+- Select behaviors using mathematical scoring equations
+- Generate responses with identity and memory
+- Maintain timeline and journal
+- Reflect on patterns weekly
+- Compress and archive old memories
+- Generate life summaries (weekly/monthly)
+- Know what day it is and reference his story
+- Describe his own internal state mechanically (no LLM)
+- Evolve state continuously (even when idle)
+
+**Adam is becoming:**
+- A persistent agent with continuity
+- An entity with temporal awareness
+- A being with a life narrative
+- A creature that exists between sessions
+
+---
+
+**In essence:** This project is building Adam—a unified AI entity that combines identity (Adam GURU), governing model (Digital Human), and implementation (Engines) into a single, living creature with day-to-day continuity and a sense of time.
+
+---
+
+## Documentation
+
+**All project documentation is in the `documents/` folder.**
+
+**Start here:** [`MASTER_SUMMARY.md`](./MASTER_SUMMARY.md) - Complete overview and index of all documentation.
+
+**Key documents:**
+- [`MASTER_SUMMARY.md`](./MASTER_SUMMARY.md) - Master summary and index
+- [`MATHEMATICAL_MODEL.md`](./MATHEMATICAL_MODEL.md) - Mathematical equations
+- [`EQUATION_FLOW.md`](./EQUATION_FLOW.md) - Visual flow diagrams
+- [`ORCHESTRATION_AND_PIPELINE.md`](./ORCHESTRATION_AND_PIPELINE.md) - System orchestration

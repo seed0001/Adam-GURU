@@ -1,0 +1,155 @@
+# What We Built So Far
+
+A single Markdown document of what exists today: components, flow, config, and goals.
+
+---
+
+## 1. What We’re Trying to Accomplish
+
+- **One entity.** Unify three systems into a single being:
+  - **Adam** (identity/role): digital monk, guardian, caretaker; voice, rules, profiles.
+  - **Digital Human** (governing model): state = B,A,C,I,M,R,X; behavior = optimization over Relief, Reward, Cost, Alignment.
+  - **Engines** (implementation): emotion, memory, behavior, cognitive, personality, utility.
+- **Less duplication.** One config loader, one Ollama client, one vision path, shared audio/FFmpeg (see `DUPLICATIONS_INVENTORY.md`, `CONSOLIDATION_PLAN.md`). Adam Sanctuary and Engines already use `shared/`.
+- **Desktop first.** New app **Adam Sanctuary** at repo root; Discord bridge and full Digital Human layer later.
+- **Incremental wiring.** Engines can run in phases (emotion only → + memory → + behavior → full) so we can test one layer at a time without editing config; default is **full pipeline**.
+
+---
+
+## 2. Repo Layout (Relevant to This Build)
+
+```
+repo root/
+├── shared/                      # Single source for config + Ollama
+│   ├── __init__.py
+│   ├── config_loader.py
+│   └── ollama_client.py
+├── Adam Sanctuary/              # Desktop app
+│   ├── config.json
+│   ├── main.py
+│   ├── requirements.txt
+│   ├── README.md
+│   ├── bot/
+│   │   ├── __init__.py
+│   │   └── orchestrator.py      # SanctuaryBot
+│   ├── ui/
+│   │   ├── __init__.py
+│   │   └── app.py               # Tkinter UI
+│   └── bot_state/               # Created at runtime (Engines state)
+├── Engines/                     # Full stack (emotion, memory, behavior, etc.)
+│   └── all_engines_bot.py       # AllEnginesBot + pipeline phases
+├── launch_sanctuary.py          # Entry from repo root
+├── ORCHESTRATION_AND_PIPELINE.md
+├── DUPLICATIONS_INVENTORY.md
+├── CONSOLIDATION_PLAN.md
+└── BUILD_SO_FAR.md              # This file
+```
+
+Other folders (Adam GURU, digital-human) exist but are not part of the current Sanctuary desktop flow.
+
+---
+
+## 3. What Goes Into It
+
+### 3.1 Shared package (`shared/`)
+
+- **config_loader.py**
+  - `load_config(path, required_keys=None)` → load JSON, env overlay (`OLLAMA_HOST`, `OLLAMA_MODEL`), optional `get_required(cfg, keys)`.
+- **ollama_client.py**
+  - `ollama_chat(messages, url, model, vision_model, images, timeout)` — async, httpx, `/api/chat`.
+  - `ollama_list_models(url, timeout)` — async, list model names.
+- **__init__.py**
+  - Exports: `load_config`, `get_required`, `ollama_chat`, `ollama_list_models`.
+
+Used by: Adam Sanctuary (orchestrator, LLM path). Target: Engines, Adam GURU, digital-human (per CONSOLIDATION_PLAN).
+
+### 3.2 Adam Sanctuary
+
+**Config (`Adam Sanctuary/config.json`)**
+
+- Required: `ollama_host`, `ollama_model`.
+- Optional: `ollama_timeout`, `ollama_vision_model`, `system_prompt`, `engine_phase` (1–4, default 4 = full).
+
+**Orchestrator (`Adam Sanctuary/bot/orchestrator.py`)**
+
+- **SanctuaryBot**
+  - Loads config via `shared.config_loader`.
+  - If **Engines** import succeeds: builds `AllEnginesBot(state_dir="Adam Sanctuary/bot_state", llm_generate=_make_sync_llm(self), agent_name="Adam", engine_phase=config["engine_phase"])`. Sync LLM wrapper runs `ollama_chat` in a new event loop (or via executor when called from async).
+  - **process_turn** (async):
+    - If `engine_bot` exists: runs `engine_bot.process_turn(user_message, user_name)` in a thread executor (avoids nested event loops), returns response + optional `behavior`, `emotional_state`.
+    - Else **minimal mode**: session turns + `shared.ollama_chat` with system prompt (config or default Adam prompt); no Engines.
+  - Exposes: `engines_loaded`, `engine_phase`, `pipeline_phase_label`, `set_model`, `set_ollama_url`, `set_engine_phase(phase)` (1–4 at runtime), `list_models()`, `process_turn()`.
+
+**UI (`Adam Sanctuary/ui/app.py`)**
+
+- Tkinter: title “Adam Sanctuary — Desktop”, Ollama URL, Model dropdown (Refresh), **Pipeline** dropdown (Full | Phase 3 | Phase 2 | Phase 1), chat log, input, Send.
+- Status line: persistent “Mode: Phase N (…) — X engines loaded” or “Mode: minimal (…)”; transient “Ready.” / “Adam is thinking…” / errors.
+- Runs `process_turn` in a worker thread via `_run_async(bot.process_turn(...))`; response delivered via queue and polled on the main thread.
+
+**Launch**
+
+- **From root:** `python launch_sanctuary.py` — adds repo root and `Adam Sanctuary` to `sys.path`, then `from ui.app import run_app` and `run_app()`.
+- **From Adam Sanctuary:** `python main.py` (main.py adds root to path, then runs `run_app()`).
+
+### 3.3 Engines (`Engines/all_engines_bot.py`)
+
+- **AllEnginesBot**
+  - **Init:** Loads emotion, memory, behavior, cognitive, personality, utility (lazy per category). Takes `state_dir`, `llm_generate`, `agent_name`, `engine_phase` (1–4). State under `state_dir` (e.g. `Adam Sanctuary/bot_state`).
+  - **Pipeline phases** (what runs each turn):
+    - **Phase 1 — Emotion only:** Emotion kernel update, drives in context/directive; no memory store/retrieve, no behavior selection, no commitment; session turns only.
+    - **Phase 2 — + Memory:** Phase 1 + store user/reply in relational_memory + memory_core; retrieve `allowed_memories`; “Memory:” in directive.
+    - **Phase 3 — + Behavior:** Phase 2 + seed_dynamics, behavioral_pulse (behavior selection); behavior policy in directive.
+    - **Phase 4 — Full:** Phase 3 + last_commitment (intents/goals) enforced at top of next prompt; store reply in memory; full directive packet.
+  - **process_turn (sync):**
+    1. Emotion: `emotion_kernel.update(...)`, `_get_emotion_summary()`.
+    2. Aggregate state (drives); if phase ≥ 3: `seed_dynamics.handle_user_message(...)`.
+    3. If phase ≥ 2: store user in relational_memory + memory_core.
+    4. If phase ≥ 3: `behavioral_pulse.select_behavior(...)` → `behavior_name`.
+    5. `_build_engine_context(...)` (session recent, drives, intents, personality_state).
+    6. If phase ≥ 2: `_retrieve_allowed_memories(...)`; else `allowed_memories = []`.
+    7. `_build_directive_packet(...)` (voice, behavior policy, objective, memory contract, ban list, replacements).
+    8. LLM: system + (if phase ≥ 4) last_commitment + directive block + “Recent (this session)” + user message → `llm_generate(prompt)`.
+    9. If no response: advanced_pairing fallback or `_fallback_llm`.
+    10. If phase ≥ 2: store bot reply in relational_memory + memory_core.
+    11. Append to `session_turns`; if phase ≥ 4: `last_commitment = _get_commitment_from_engines(engine_ctx)`.
+  - **Directive packet:** Voice (identity + personality posture), behavior policy (structure/format/length), objective, memory contract (only cite retrieved memories; do not invent past events/dates/plans), forbidden patterns, replacement rules. System prompt also instructs: do not invent past events; only refer to Memory or Recent (this session).
+
+- **PIPELINE_PHASES** dict: 1→"emotion", 2→"emotion + memory", 3→"emotion + memory + behavior", 4→"full".
+
+Engines are **all loaded** at startup; only which steps run in `process_turn` change with `engine_phase`. Sanctuary passes `engine_phase` from config (default 4); UI can change phase at runtime via **Pipeline** dropdown and `set_engine_phase(phase)`.
+
+### 3.4 Data flow (one turn, full pipeline)
+
+1. User types in UI → **SanctuaryApp** sends message to **SanctuaryBot.process_turn** (async, in thread).
+2. **SanctuaryBot** delegates to **AllEnginesBot.process_turn** (sync, in executor).
+3. **AllEnginesBot:** emotion update → (phase≥2) memory store → (phase≥3) behavior selection → engine context + allowed_memories → directive packet → LLM prompt (system + commitment + directive + recent + user) → `llm_generate(prompt)` (Sanctuary’s sync wrapper → `ollama_chat` in a dedicated loop).
+4. Response returned to SanctuaryBot → UI displays in chat log; (phase≥2) reply stored in memory; (phase≥4) commitment set for next turn.
+
+---
+
+## 4. How to Run
+
+1. **Dependencies:** From repo root: `pip install -r "Adam Sanctuary/requirements.txt"` (httpx).
+2. **Ollama:** Running locally with at least one model (e.g. `llama3.1:latest`).
+3. **Config:** `Adam Sanctuary/config.json` with `ollama_host`, `ollama_model`; optional `engine_phase` (default 4 = full).
+4. **Launch:** From repo root: `python launch_sanctuary.py`.
+5. In app: set Ollama URL if needed, **Refresh models**, pick model, optionally change **Pipeline** (Full / Phase 3 / 2 / 1), then chat.
+
+If Engines fail to load (import/deps), status shows **Mode: minimal** and only session + LLM (no emotion/memory/behavior).
+
+---
+
+## 5. What’s Next (Not Built Yet)
+
+- **Discord bridge** for Adam Sanctuary.
+- **Digital Human** layer in the loop: B,A,C,I,M,R,X state and optimization driving behavior selection (see `ORCHESTRATION_AND_PIPELINE.md`).
+- **Consolidation:** Migrate more call sites to `shared` (vision, audio, image) and remove duplicates per `CONSOLIDATION_PLAN.md`.
+
+---
+
+## 6. Reference Docs
+
+- **ORCHESTRATION_AND_PIPELINE.md** — One entity, pipeline from input → engines → DH state → behavior → directive → LLM → output.
+- **DUPLICATIONS_INVENTORY.md** — Where Ollama, TTS, avatar, vision, config, etc. are duplicated.
+- **CONSOLIDATION_PLAN.md** — Phased plan: shared config → Ollama → vision → audio → image; what to delete per phase.
+- **Adam Sanctuary/README.md** — Run instructions and Engines/minimal mode note.
